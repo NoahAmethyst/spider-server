@@ -16,7 +16,7 @@ You can find all GRPC API from [proto file](protocol%2Fspider.proto).
 | Upload wallpaper to Tencent COS daily | ☑️      | You should setup your own Tencent Cloud config                        |
 | Weibo Hot                             | ☑️      |                                                                       |
 | Zhihu Hot                             | ☑️      |                                                                       |
-| 36KR Hot                              | ☑️      |                                                                       |                              
+| 36氪出海热榜                          | ☑️      | 最新文章，按页面顺序返回标题、链接及序号；沿用 D36KrHot 接口             |
 | Wall Street News                      | ☑️      |                                                                       |
 | ODaily News                           | ☑️      |                                                                       |
 | CaiXin News                           | ☑️      |                                                                       |

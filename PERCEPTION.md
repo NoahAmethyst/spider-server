@@ -13,6 +13,14 @@ Python gRPC 服务，提供新闻、热榜、壁纸等数据抓取接口。
 - requirements.txt、Dockerfile：依赖与容器运行环境。
 - .github/workflows/：构建与更新 Pod 流程，执行发布前核对。
 
+## 知乎凭据配置
+- service/zhihu_hot.py通过service/zhihu_auth.py读取知乎z_c0 Cookie；手动模式读取util/config.py的ZHIHU_AUTH。初始凭据配置位于default/spider Deployment的spider容器环境变量，更新后需等待滚动更新生效；凭据不得写入项目文档或提交。
+- 2026-12-09 token更新：done。知乎预检HTTP 200、30条；滚动更新成功，新容器凭据与本次输入一致，实际ZhihuHot gRPC返回30条且error为空。记录不含凭据内容。
+- 已确认决定：改用用户提供的独立账号，并在服务器上自动续期，不依赖本机或浏览器。新账号已通过热榜和refresh接口预检并切换Deployment配置。
+- 自动续期实现：done，发布in progress。使用已实测成功的web两步续期协议；启动及每6小时检查，到期前7天续期，失败至少6小时后再试。状态保存在ZHIHU_AUTH_STATE_PATH（默认/data/zhihu-auth/session.json），通过初始token摘要隔离账号，文件锁和原子替换处理并发，敏感文件600/目录700。
+- 参考及验证入口：service/zhihu_auth.py（状态与续期）、service/zhihu_zse.py（请求编码）、tests/test_zhihu_auth.py（协议向量、失败路径、换号、并发和恢复）、README.md（运维配置）。36项相关测试通过，凭据处理独立审查无阻塞问题。
+- 2026-12-09服务器真实验证：新账号经正式实现续期后Cookie变化，使用新Cookie返回30条热榜；状态写入/data现有持久卷，600/700权限正确，新管理器恢复同一Cookie并跳过未到期续期。待发布后验证实际Pod重建与gRPC读取持久化凭据。
+
 ## 当前任务状态
 - 36氪空结果原因排查：done。
 - 证据：2026-10-15 来源页 HTTP 200，含10篇文章；旧选择器匹配0项。

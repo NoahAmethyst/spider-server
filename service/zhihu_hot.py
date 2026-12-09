@@ -1,16 +1,14 @@
-import os
-
 import requests
 from pb import spider_pb2
-from util.config import EnvConfig
+from service.zhihu_auth import get_zhihu_token
 
 
 def get_zhihu_hot():
     url = "https://www.zhihu.com/api/v3/feed/topstory/hot-lists/total?limit=100"
     cookies = {
-        'z_c0': EnvConfig.zhihu_auth()
+        'z_c0': get_zhihu_token()
     }
-    response = requests.get(url=url, cookies=cookies)
+    response = requests.get(url=url, cookies=cookies, timeout=20)
 
     if response.status_code != 200:
         raise Exception(f"Error: {response.status_code}")
